@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scratch Site 00 with Water Header</title>
+  <meta name="description" content="A from‑scratch, single‑file website with an interactive water header.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin:0; padding:0; background:#ffffff; }
+    header {
+      width: 100%;
+      height: 100vh; /* full viewport height */ /* water header takes up viewport height */
+      position: relative;
+      overflow: hidden;
+    }
+    .water {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+    }
+    .water canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .water .overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,.35), transparent 40%),
+                  radial-gradient(80% 60% at 50% 110%, rgba(0,0,0,.25), transparent 50%);
+      mix-blend-mode: soft-light; opacity: .65;
+    }
+    header .headline {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      align-items: start;            /* move content up instead of dead-center */
+      justify-items: center;
+      height: 100%;
+      text-align: center;
+      color: #e8ecf1;
+      pointer-events: none;
+    }
+    header .headline * { pointer-events: auto; }
+    /* lift the headline block to where it sat before full-viewport */
+    header .headline > div { margin-top: clamp(14vh, 24vh, 28vh); }
+    main { padding: 2rem; max-width: 800px; margin: 0 auto; color: #0f1115; }
+    h1 { font-size: 2rem; }      /* layout helpers */
+    .container { width: min(1100px, 92vw); margin: 0 auto; }
+
+    /* top nav over the water */
+    .topbar {
+      position: absolute; inset: 0 0 auto 0; /* stick to top inside header */
+      z-index: 3; display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem; color: #e8ecf1;
+    }
+    .brand { font-weight: 700; letter-spacing: 0.5px; font-size: 1.1rem; }
+    .topnav { display: flex; gap: 1.65rem; }
+    .topnav a { color: #e8ecf1; text-decoration: none; opacity: 0.9; font-size: 0.95rem; }
+    .topnav a:hover { text-decoration: underline; opacity: 1; }
+
+    /* headline legibility without harshness */
+    header .headline h1, header .headline p {
+      font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial;
+      font-weight: 300;
+      font-size: clamp(1rem, 1.3vw, 1.25rem);
+      line-height: 1.5;
+      opacity: 0.95;
+      margin-top: 0.75rem;
+    }
+    /* calmer, more flowing typography for the center */
+    header .headline h1 {
+      /* Reddit-favored free display: Space Grotesk */
+      font-family: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      font-weight: 700;
+      font-size: clamp(2.3rem, 4.8vw, 3.8rem);
+      letter-spacing: -0.012em;
+      line-height: 1.06;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    header .headline p {
+      font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial;
+      font-weight: 300;
+      font-size: clamp(1rem, 1.3vw, 1.25rem);
+      line-height: 1.5;
+      opacity: 0.95;
+    }      /* restored button styles */
+    .btn {
+      display: inline-block; margin: 1rem 0.5rem; padding: 0.8rem 1.2rem;
+      border-radius: 999px; border: none;
+      background: linear-gradient(135deg, #71b7ff, #ffd166);
+      color: #0b0f14; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+    }  /* subhead style */
+    header .headline h2, header .headline .subhead {
+      /* Calm, human-friendly sans for subhead: Public Sans */
+      font-family: 'Public Sans', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial;
+      font-weight: 400;
+      font-size: clamp(1.15rem, 2.1vw, 1.7rem);
+      line-height: 1.35;
+      letter-spacing: 0.003em;
+      opacity: 0.98;
+      margin: .65rem 0 0;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <!-- Top brand + navigation overlay -->
+    <div class="topbar">
+      <div class="brand">TRUST IN CHANGE</div>
+      <nav class="topnav" aria-label="Primary">
+        <a href="#schedule">SCHEDULE</a>
+        <a href="#what">WHAT I DO &amp; WHY</a>
+        <a href="#blog">BLOG</a>
+        <a href="#faqs">FAQS</a>
+      </nav>
+    </div>
+    <div class="water" id="water">
+      <canvas></canvas>
+      <div class="overlay"></div>
+    </div>
+    <div class="headline">
+      <div>
+        <h1>Peace is possible</h1>
+        <h2 class="subhead">Get out of your head<br>and into your life</h2>
+      </div>
+    </div>
+  </header>
+
+  <main>
+  
+</main>
+
+  <script>
+  (function(){
+    function initWater($el, opts={}){
+      const cfg = Object.assign({
+        resolution: 2.2,
+        damping: 0.994,
+        radius: 8,
+        strength: 0.9,
+        tint: [80,170,230],
+        ambient: 0.48,
+        diffuse: 0.52,
+        specular: 0.25,
+        shininess: 28,
+        breeze: 0.0,
+      }, opts);
+
+      const canvas = $el.querySelector('canvas') || document.createElement('canvas');
+      if (!canvas.parentNode) $el.appendChild(canvas);
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const DPR = Math.min(devicePixelRatio || 1, 2.5);
+
+      let W=0,H=0, gw=0, gh=0;
+      let prev, curr, next;
+      let animId = 0, running = true;
+
+      const L = normalize([-0.35, 1.0, 0.25]);
+      const V = normalize([0, 1, 0.0]);
+
+      function normalize(v){ const n = Math.hypot(v[0],v[1],v[2])||1; return [v[0]/n, v[1]/n, v[2]/n]; }
+
+      function resize(){
+        const rect = $el.getBoundingClientRect();
+        W = Math.max(2, Math.floor(rect.width * DPR));
+        H = Math.max(2, Math.floor(rect.height * DPR));
+        canvas.width = W; canvas.height = H;
+        const scale = cfg.resolution;
+        gw = Math.max(16, Math.floor(W / scale));
+        gh = Math.max(16, Math.floor(H / scale));
+        prev = new Float32Array(gw*gh);
+        curr = new Float32Array(gw*gh);
+        next = new Float32Array(gw*gh);
+      }
+
+      function idx(x,y){ return y*gw + x; }
+
+      function step(){
+        for (let y=1; y<gh-1; y++){
+          const yoff = y*gw;
+          for (let x=1; x<gw-1; x++){
+            const i = yoff + x;
+            const neighbors = curr[i-1] + curr[i+1] + curr[i-gw] + curr[i+gw];
+            next[i] = (neighbors * 0.5 - prev[i]) * cfg.damping;
+          }
+        }
+        const tmp = prev; prev = curr; curr = next; next = tmp;
+      }
+
+      function render(){
+        const w = gw, h = gh;
+        const rimg = ctx.createImageData(w, h);
+        const data = rimg.data;
+        const [rt, gt, bt] = cfg.tint;
+
+        for (let y=1; y<h-1; y++){
+          for (let x=1; x<w-1; x++){
+            const i = idx(x,y);
+            const dx = curr[i+1] - curr[i-1];
+            const dy = curr[i+gw] - curr[i-gw];
+            let nx = -dx, ny = 1.0, nz = -dy;
+            const inv = 1/Math.hypot(nx,ny,nz); nx*=inv; ny*=inv; nz*=inv;
+
+            const ndotl = Math.max(0, nx*L[0] + ny*L[1] + nz*L[2]);
+            const diffuse = cfg.diffuse * ndotl;
+            const Hx = L[0] + V[0], Hy = L[1] + V[1], Hz = L[2] + V[2];
+            const Hn = 1/Math.hypot(Hx,Hy,Hz); const hx=Hx*Hn, hy=Hy*Hn, hz=Hz*Hn;
+            const ndoth = Math.max(0, nx*hx + ny*hy + nz*hz);
+            const spec = cfg.specular * Math.pow(ndoth, cfg.shininess);
+            const ambient = cfg.ambient;
+
+            const depth = 0.5 + Math.max(-0.5, Math.min(0.5, curr[i]*15.0));
+            const r = Math.max(0, Math.min(255, (rt*ambient + rt*diffuse) * (1.0 + depth*0.05) + spec*255));
+            const g = Math.max(0, Math.min(255, (gt*ambient + gt*diffuse) * (1.0 + depth*0.04) + spec*255));
+            const b = Math.max(0, Math.min(255, (bt*ambient + bt*diffuse) * (1.0 + depth*0.06) + spec*255));
+
+            const oi = (y*w + x) * 4;
+            data[oi+0] = r|0; data[oi+1] = g|0; data[oi+2] = b|0; data[oi+3] = 255;
+          }
+        }
+
+        ctx.putImageData(rimg, 0, 0);
+        if (w !== W || h !== H){
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.globalAlpha = 0.98;
+          ctx.drawImage(canvas, 0, 0, w, h, 0, 0, W, H);
+          ctx.restore();
+        }
+      }
+
+      let isDown=false;
+      $el.addEventListener('pointerdown', e=>{
+        isDown = true;
+        $el.setPointerCapture(e.pointerId);
+        disturbFromEvent(e, 1.0);
+      });
+      window.addEventListener('pointerup', ()=>{ isDown = false; });
+      $el.addEventListener('pointermove', e=>{
+        if (!isDown) return;
+        const intensity = Math.min(1.5, 0.4 + Math.hypot(e.movementX||0, e.movementY||0) / 24);
+        disturbFromEvent(e, intensity);
+      }, { passive: true });
+
+      function disturbFromEvent(e, intensity){
+        const rect = $el.getBoundingClientRect();
+        const px = ((e.clientX - rect.left) / rect.width) * gw;
+        const py = ((e.clientY - rect.top) / rect.height) * gh;
+        splash(px, py, cfg.radius, -cfg.strength * intensity);
+      }
+
+      function splash(cx, cy, r, amp){
+        const r2 = r*r;
+        const minx = Math.max(1, Math.floor(cx - r));
+        const maxx = Math.min(gw-2, Math.ceil(cx + r));
+        const miny = Math.max(1, Math.floor(cy - r));
+        const maxy = Math.min(gh-2, Math.ceil(cy + r));
+        for (let y=miny; y<=maxy; y++){
+          for (let x=minx; x<=maxx; x++){
+            const dx = x - cx, dy = y - cy;
+            const d2 = dx*dx + dy*dy;
+            if (d2 <= r2){
+              const falloff = 1 - (d2/r2);
+              curr[idx(x,y)] += amp * falloff;
+            }
+          }
+        }
+      }
+
+      document.addEventListener('visibilitychange', ()=>{
+        running = (document.visibilityState === 'visible');
+        if (running && !animId) animId = requestAnimationFrame(tick);
+        if (!running && animId) { cancelAnimationFrame(animId); animId = 0; }
+      });
+
+      function tick(){
+        if (!running) return;
+        step();
+        render();
+        animId = requestAnimationFrame(tick);
+      }
+
+      let resizeId = 0;
+      function onResize(){ resize(); }
+      window.addEventListener('resize', ()=>{
+        clearTimeout(resizeId); resizeId = setTimeout(onResize, 100);
+      });
+
+      resize();
+      // expose a lightweight sampler so other UI (like the boat) can react to waves
+      window.waterField = {
+        sample: function(nx, ny){
+          nx = Math.max(0.0, Math.min(1.0, nx));
+          ny = Math.max(0.0, Math.min(1.0, ny));
+          const x = Math.max(1, Math.min(gw-2, Math.floor(nx * gw)));
+          const y = Math.max(1, Math.min(gh-2, Math.floor(ny * gh)));
+          return curr[idx(x,y)] || 0;
+        }
+      };
+      animId = requestAnimationFrame(tick);
+
+      return { setOptions: (patch)=>Object.assign(cfg, patch) };
+    }
+
+    window.initWater = initWater;
+  })();
+
+  initWater(document.getElementById('water'), {
+    resolution: 2.2,
+    damping: 0.994,
+    strength: 0.9,
+    breeze: 0.0,
+    tint: [80,170,230],
+    ambient: 0.48, diffuse: 0.52, specular: 0.25, shininess: 28
+  });
+  </script>
+</body>
+</html>
